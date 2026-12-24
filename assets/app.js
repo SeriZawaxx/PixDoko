@@ -20,7 +20,26 @@ drop.addEventListener("click",()=>input.click());
 input.addEventListener("change",()=>addFiles(input.files));
 document.addEventListener("paste",e=>{const f=[...(e.clipboardData||{}).files||[]]; if(f.length) addFiles(f);});
 
+const PDF_TOOLS=["merge-pdf","split-pdf","compress-pdf","pdf-to-jpg","rotate-pdf"];
+let pdfFiles=[];
 async function addFiles(fileList){
+  if(PDF_TOOLS.includes(tool)){
+    const files=[...fileList].filter(f=>f.type==="application/pdf"||/\.pdf$/i.test(f.name));
+    if(!files.length){alert("Please choose PDF files.");return;}
+    pdfFiles.push(...files);
+    drop.style.display="none"; ws.style.display="grid";
+    previewImg.removeAttribute("src");
+    let info=[];
+    for(const f of pdfFiles){
+      let pages="?";
+      try{const doc=await PDFLib.PDFDocument.load(await f.arrayBuffer());
+        pages=doc.getPageCount();}catch(e){}
+      info.push(f.name+" · "+pages+" page(s) · "+fmtSize(f.size));
+    }
+    $("#imgInfo").innerHTML=info.join("<br>");
+    status.textContent=pdfFiles.length+" PDF(s) ready — processed on your device, never uploaded.";
+    return;
+  }
   let files=[...fileList].filter(f=>f.type.startsWith("image/")||/\.hei[cf]$/i.test(f.name));
   if(!files.length){alert("Please choose image files (JPG, PNG, WebP, GIF, HEIC…).");return;}
   for(let f of files){
@@ -344,7 +363,7 @@ async function processQR(){
   return[{blob,name:"pixdoko-qr.png",w:size,h:size,before:0}];
 }
 async function processPDF(){
-  const page=val("page"),margin=num("margin",36);
+  const page=["a4","letter","fit"].includes(val("page"))?val("page"):"a4",margin=num("margin",36);
   const sizes={a4:[595,842],letter:[612,792]};
   const enc=new TextEncoder();let objects=[],offsets=[];
   const addObj=body=>{objects.push(body);return objects.length;};
@@ -404,12 +423,103 @@ async function processFavicon(){
   }
   return outs;
 }
+/* ---------- PDF tools ---------- */
+function parsePages(str,total){
+  if(!str||!str.trim())return null;
+  const out=[];
+  for(const part of str.split(",")){
+    const m=part.trim().match(/^(\d+)\s*-\s*(\d+)$/);
+    if(m){for(let i=+m[1];i<=+m[2];i++)if(i>=1&&i<=total)out.push(i-1);}
+    else{const n=parseInt(part);if(n>=1&&n<=total)out.push(n-1);}
+  }
+  return out;
+}
+async function loadPdfJs(file){
+  pdfjsLib.GlobalWorkerOptions.workerSrc=
+    "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+  return pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+}
+async function processPdfTool(){
+  const {PDFDocument,degrees}=PDFLib;
+  const before=pdfFiles.reduce((a,f)=>a+f.size,0);
+  if(tool==="merge-pdf"){
+    const out=await PDFDocument.create();
+    for(const f of pdfFiles){
+      const src=await PDFDocument.load(await f.arrayBuffer());
+      const pages=await out.copyPages(src,src.getPageIndices());
+      pages.forEach(p=>out.addPage(p));
+    }
+    const bytes=await out.save();
+    return[{blob:new Blob([bytes],{type:"application/pdf"}),name:"pixdoko-merged.pdf",
+      w:out.getPageCount(),h:0,before}];
+  }
+  const file=pdfFiles[0];
+  if(tool==="split-pdf"){
+    const src=await PDFDocument.load(await file.arrayBuffer());
+    const total=src.getPageCount(),selPages=parsePages(val("pages"),total);
+    if(selPages&&selPages.length){
+      const out=await PDFDocument.create();
+      (await out.copyPages(src,selPages)).forEach(p=>out.addPage(p));
+      return[{blob:new Blob([await out.save()],{type:"application/pdf"}),
+        name:baseName(file.name)+"-pages.pdf",w:selPages.length,h:0,before}];
+    }
+    const outs=[];
+    for(let i=0;i<total;i++){
+      const out=await PDFDocument.create();
+      (await out.copyPages(src,[i])).forEach(p=>out.addPage(p));
+      outs.push({blob:new Blob([await out.save()],{type:"application/pdf"}),
+        name:baseName(file.name)+"-page-"+(i+1)+".pdf",w:1,h:0,before:file.size});
+    }
+    return outs;
+  }
+  if(tool==="rotate-pdf"){
+    const doc=await PDFDocument.load(await file.arrayBuffer());
+    const total=doc.getPageCount(),selPages=parsePages(val("pages"),total);
+    const targets=selPages&&selPages.length?selPages:doc.getPageIndices();
+    targets.forEach(i=>{const p=doc.getPage(i);
+      p.setRotation(degrees((p.getRotation().angle+num("angle",90))%360));});
+    return[{blob:new Blob([await doc.save()],{type:"application/pdf"}),
+      name:baseName(file.name)+"-rotated.pdf",w:total,h:0,before}];
+  }
+  if(tool==="pdf-to-jpg"){
+    const pdf=await loadPdfJs(file),scale=num("scale",2.5),outs=[];
+    for(let i=1;i<=pdf.numPages;i++){
+      const page=await pdf.getPage(i),vp=page.getViewport({scale});
+      const c=canvas(vp.width,vp.height);
+      await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+      outs.push({blob:await toBlob(c,"image/jpeg",0.92),
+        name:baseName(file.name)+"-page-"+i+".jpg",w:c.width,h:c.height,before:file.size});
+    }
+    return outs;
+  }
+  if(tool==="compress-pdf"){
+    const pdf=await loadPdfJs(file),q=num("level",0.65);
+    const scale=q>0.8?1.6:q>0.55?1.25:1.0;
+    const imgs=[];
+    for(let i=1;i<=pdf.numPages;i++){
+      const page=await pdf.getPage(i),vp=page.getViewport({scale});
+      const c=canvas(vp.width,vp.height),x=c.getContext("2d");
+      x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+      await page.render({canvasContext:x,viewport:vp}).promise;
+      const bmp=await createImageBitmap(c);
+      imgs.push({bmp,w:c.width,h:c.height,file:{size:0},name:"page"+i});
+    }
+    const savedItems=items; items=imgs;
+    const pageEl=document.getElementById("page");
+    const out=await processPDF();
+    items=savedItems;
+    out[0].name=baseName(file.name)+"-compressed.pdf"; out[0].before=before;
+    return out;
+  }
+  return[];
+}
 /* ---------- run + results ---------- */
 $("#run").addEventListener("click",async()=>{
-  if(!items.length&&tool!=="qr")return;
+  if(!items.length&&!pdfFiles.length&&tool!=="qr")return;
   const btn=$("#run");btn.disabled=true;btn.textContent="Processing…";
   try{
-    outputs=tool==="qr"?await processQR()
+    outputs=PDF_TOOLS.includes(tool)?await processPdfTool()
+      :tool==="qr"?await processQR()
       :tool==="pdf"?await processPDF()
       :tool==="favicon"?await processFavicon()
       :tool==="collage"?await processCollage()
@@ -435,7 +545,7 @@ function showResults(){
   results.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 $("#again").addEventListener("click",()=>{
-  items=[];outputs=[];input.value="";results.style.display="none";
+  items=[];pdfFiles=[];outputs=[];input.value="";results.style.display="none";
   ws.style.display="none";drop.style.display="block";});
 /* ---------- store-only ZIP writer ---------- */
 const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;

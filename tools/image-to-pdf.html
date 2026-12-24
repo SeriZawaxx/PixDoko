@@ -8,13 +8,13 @@
 <header><div class="nav">
 <a class="logo" href="../index.html">Pix<span>Doko</span><small>BY 8848 DESIGNS</small></a>
 <nav><a href="../index.html#tools">All tools</a><a href="../guides/index.html">Guides</a>
-<a href="../about.html">About</a><a class="btn" style="padding:9px 18px" href="../tools/compress.html">Compress free</a><button class="themebtn" id="themeBtn" aria-label="Toggle dark mode">🌙</button></nav>
+<a href="../about.html">About</a><a class="btn" style="padding:9px 18px" href="../tools/compress.html">Compress free</a><button class="themebtn" id="langBtn" aria-label="Switch language" style="width:auto;padding:0 14px;font-weight:800;font-size:14px">नेपाली</button><button class="themebtn" id="themeBtn" aria-label="Toggle dark mode">🌙</button></nav>
 </div></header>
 <div class="toolhead"><div style="font-size:46px">📄</div><h1>Image to PDF Online — Free</h1><p>Combine JPG/PNG images into one PDF document. No sign-up, no uploads: everything happens in your browser.</p></div>
 <div class="wrap"><div class="ad" data-ad-slot="image-to-pdf-top">Advertisement<br><small>Ad space — connect Google AdSense to fill this slot</small></div>
-<div class="drop" id="drop"><div class="big">🧺</div><h2>Drop your images here</h2>
+<div class="drop" id="drop"><div class="big">🧺</div><h2>Drop your PDF files here</h2>
 <p>or click to browse · paste with Ctrl+V · JPG, PNG, WebP, GIF</p>
-<span class="btn">Select images</span>
+<span class="btn">Select PDF files</span>
 <p><small>🔒 Files are processed on your device and never uploaded.</small></p><p class="samplebtn"><button class="btn ghost" id="sampleBtn" type="button">Try a sample image</button></p></div>
 <input type="file" id="file" accept="image/*,.heic,.heif" multiple hidden>
 <div class="workspace" id="workspace">
@@ -34,9 +34,11 @@
 <h2>How to image to pdf in 4 steps</h2><ol><li>Drop all the images — citizenship front/back, certificates, assignment pages.</li><li>Choose A4 (standard in Nepal) or Fit image.</li><li>Process to build one PDF.</li><li>Download and submit — one file instead of ten photos.</li></ol>
 <h2>Frequently asked questions</h2><div class="faq"><details><summary>Why do forms ask for PDF instead of photos?</summary><p>A PDF keeps pages in order, prints predictably, and is harder to accidentally alter. Universities and government portals standardise on it.</p></details><details><summary>Will the PDF be huge?</summary><p>Images are embedded as JPG, so a few document photos usually make a 300 KB–2 MB PDF. Compress images first if a portal has a tight limit.</p></details><details><summary>Can I reorder pages?</summary><p>Pages follow the order you added the files. Add them in document order — front, back, then certificates.</p></details></div></div>
 <div class="wrap"><h2 style="text-align:center">More free tools</h2></div>
-<div class="related"><a class="tool" href="qr-generator.html"><div class="ic">🔳</div><h3>QR Code Generator</h3><p>Make QR codes for menus, payments, Wi-Fi and links.</p></a><a class="tool" href="favicon-generator.html"><div class="ic">⭐</div><h3>Favicon Generator</h3><p>Turn a logo into website favicon sizes, ready to install.</p></a><a class="tool" href="compress.html"><div class="ic">🗜️</div><h3>Compress Image</h3><p>Shrink JPG, PNG and WebP file size while keeping quality.</p></a><a class="tool" href="resize.html"><div class="ic">📐</div><h3>Resize Image</h3><p>Change dimensions by pixels or pick a social-media size preset.</p></a></div>
+<div class="related"><a class="tool" href="qr-generator.html"><div class="ic">🔳</div><h3>QR Code Generator</h3><p>Make QR codes for menus, payments, Wi-Fi and links.</p></a><a class="tool" href="favicon-generator.html"><div class="ic">⭐</div><h3>Favicon Generator</h3><p>Turn a logo into website favicon sizes, ready to install.</p></a><a class="tool" href="merge-pdf.html"><div class="ic">📑</div><h3>Merge PDF</h3><p>Combine multiple PDF files into one document.</p></a><a class="tool" href="split-pdf.html"><div class="ic">✂️</div><h3>Split PDF</h3><p>Extract pages from a PDF into a new file.</p></a></div>
 <script>document.body.dataset.tool="pdf";</script>
 
+
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
 
 <script src="../assets/app.js" defer></script>
 <footer><div class="wrap">
@@ -44,7 +46,7 @@
 <p>Free image tools that run entirely in your browser. Your photos never leave your device — no uploads, no accounts, no watermarks from us.</p>
 <p>PixDoko is a product of <b>8848 Designs</b> 🇳🇵</p></div>
 <div><h4>Popular tools</h4><a href="../tools/compress.html">Compress Image</a><a href="../tools/resize.html">Resize Image</a><a href="../tools/crop.html">Crop Image</a><a href="../tools/convert.html">Convert Image</a><a href="../tools/photo-editor.html">Photo Editor</a><a href="../tools/upscale.html">Upscale Image</a></div>
-<div><h4>More tools</h4><a href="../tools/remove-bg.html">Remove Background</a><a href="../tools/watermark.html">Watermark Image</a><a href="../tools/meme.html">Meme Generator</a><a href="../tools/rotate.html">Rotate & Flip</a><a href="../tools/blur.html">Blur Face / Plate</a><a href="../tools/collage.html">Photo Collage</a><a href="../tools/heic-to-jpg.html">HEIC to JPG</a><a href="../tools/image-to-pdf.html">Image to PDF</a><a href="../tools/qr-generator.html">QR Code Generator</a><a href="../tools/favicon-generator.html">Favicon Generator</a></div>
+<div><h4>More tools</h4><a href="../tools/remove-bg.html">Remove Background</a><a href="../tools/watermark.html">Watermark Image</a><a href="../tools/meme.html">Meme Generator</a><a href="../tools/rotate.html">Rotate & Flip</a><a href="../tools/blur.html">Blur Face / Plate</a><a href="../tools/collage.html">Photo Collage</a><a href="../tools/heic-to-jpg.html">HEIC to JPG</a><a href="../tools/image-to-pdf.html">Image to PDF</a><a href="../tools/qr-generator.html">QR Code Generator</a><a href="../tools/favicon-generator.html">Favicon Generator</a><a href="../tools/merge-pdf.html">Merge PDF</a><a href="../tools/split-pdf.html">Split PDF</a><a href="../tools/compress-pdf.html">Compress PDF</a><a href="../tools/pdf-to-jpg.html">PDF to JPG</a><a href="../tools/rotate-pdf.html">Rotate PDF</a></div>
 <div><h4>Company</h4><a href="../about.html">About</a><a href="../contact.html">Contact</a>
 <a href="../privacy.html">Privacy Policy</a><a href="../terms.html">Terms of Use</a>
 <a href="../guides/index.html">Guides</a></div></div>
@@ -52,6 +54,7 @@
 <div class="consent" id="consent"><p>🍪 PixDoko uses cookies for ads (Google AdSense) and anonymous analytics. Your images are never uploaded. See our <a href="../privacy.html">Privacy Policy</a>.</p>
 <button class="btn" id="consentOk" style="padding:9px 20px">Got it</button></div>
 <script src="../assets/adsense.js" defer></script>
+<script src="../assets/i18n.js" defer></script>
 <script>
 (function(){var t=localStorage.getItem("pixdoko-theme");
 if(t)document.documentElement.dataset.theme=t;
