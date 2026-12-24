@@ -109,3 +109,9 @@ html[data-theme=dark] .drop:hover{background:#17352a}
   footer .wrap{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* v1.5.1 logo lockup fix */
+.logo{gap:10px}
+.logomark{margin-right:0;flex:none}
+.logotext{display:flex;flex-direction:column;line-height:1.05}
+.logotext small{display:block;font-size:9.5px;letter-spacing:2.4px;color:var(--mut);font-weight:700;margin-top:2px}
