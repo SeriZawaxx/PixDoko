@@ -131,6 +131,22 @@ async function processOne(it){
   switch(tool){
   case "compress":{let w=it.w,h=it.h;const mw=num("maxWidth",0);
     if(mw&&w>mw){h=Math.round(h*mw/w);w=mw;}
+    const target=num("targetKB",0)*1024;
+    if(target>0){ /* find highest quality (then smaller size) that fits target KB */
+      let scale=1,best=null;
+      for(let attempt=0;attempt<6&&!best;attempt++){
+        const c=canvas(w*scale,h*scale);
+        c.getContext("2d").drawImage(it.bmp,0,0,c.width,c.height);
+        let lo=5,hi=96;
+        for(let i=0;i<8;i++){const q=Math.round((lo+hi)/2);
+          const blob=await toBlob(c,"image/jpeg",q/100);
+          if(blob.size<=target){best={blob,c};lo=q+1;}else hi=q-1;
+          if(lo>hi)break;}
+        if(!best)scale*=0.75;
+      }
+      if(best)return{blob:best.blob,name:baseName(it.name)+"-compressed.jpg",
+        w:best.c.width,h:best.c.height,before:it.file.size};
+    }
     const c=canvas(w,h);c.getContext("2d").drawImage(it.bmp,0,0,w,h);
     return encode(c,it,"-compressed");}
   case "resize":{const w=num("width",it.w),h=num("height",it.h);

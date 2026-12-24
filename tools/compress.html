@@ -18,7 +18,7 @@
 <p><small>🔒 Files are processed on your device and never uploaded.</small></p></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <div class="workspace" id="workspace">
-  <div class="controls"><h3>Compress Image settings</h3><label>Quality <span id="qualityVal"></span>%</label><input type="range" id="quality" min="10" max="100" value="80"><label>Max width (px, 0 = keep original)</label><input type="number" id="maxWidth" value="0" min="0"><label>Output format</label><select id="format"><option value="keep">Keep original</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP (smallest)</option><option value="image/png">PNG</option></select>
+  <div class="controls"><h3>Compress Image settings</h3><label>Quality <span id="qualityVal"></span>%</label><input type="range" id="quality" min="10" max="100" value="80"><label>Target file size KB (0 = off, overrides quality)</label><input type="number" id="targetKB" value="0" min="0" placeholder="e.g. 50 for Lok Sewa"><label>Max width (px, 0 = keep original)</label><input type="number" id="maxWidth" value="0" min="0"><label>Output format</label><select id="format"><option value="keep">Keep original</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP (smallest)</option><option value="image/png">PNG</option></select>
   <p id="status" style="color:var(--mut);font-size:14px"></p>
   <button class="btn" id="run" data-label="Process image" style="width:100%">Process image</button></div>
   <div class="preview"><div class="stage" id="stage"><img id="preview" alt="preview"></div>
