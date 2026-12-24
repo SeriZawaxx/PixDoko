@@ -6,7 +6,7 @@
 <meta property="og:type" content="website"><meta property="og:image" content="https://pixdoko.vercel.app/api/og"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pixdoko.vercel.app/api/og"><meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#20b486"><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="/api/icon?size=192"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
 <link rel="stylesheet" href="../assets/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do these QR codes expire?", "acceptedAnswer": {"@type": "Answer", "text": "No. They encode the text directly (static QR), so they work forever with no account and no tracking. If your link changes, print a new code."}}, {"@type": "Question", "name": "What size for a table tent or poster?", "acceptedAnswer": {"@type": "Answer", "text": "1024px prints sharp up to about 10 cm; use 2048px for posters and banners. Keep the white margin around the code \u2014 scanners need it."}}, {"@type": "Question", "name": "Can I make a payment QR?", "acceptedAnswer": {"@type": "Answer", "text": "You can encode a payment link or account text, but bank/eSewa merchant QR codes must come from your provider so payments route correctly."}}]}</script></head><body>
 <header><div class="nav">
-<a class="logo" href="../index.html">Pix<span>Doko</span><small>BY 8848 DESIGNS</small></a>
+<a class="logo" href="../index.html"><span class="logomark">🧺</span>Pix<span>Doko</span><small>BY 8848 DESIGNS</small></a>
 <nav><a href="../index.html#tools">All tools</a><a href="../guides/index.html">Guides</a>
 <a href="../about.html">About</a><a class="btn" style="padding:9px 18px" href="../tools/compress.html">Compress free</a><button class="themebtn" id="langBtn" aria-label="Switch language" style="width:auto;padding:0 14px;font-weight:800;font-size:14px">नेपाली</button><button class="themebtn" id="themeBtn" aria-label="Toggle dark mode">🌙</button></nav>
 </div></header>
@@ -70,7 +70,10 @@ document.getElementById("consent").style.display="none";};
 var q=document.getElementById("toolSearch");
 if(q)q.addEventListener("input",function(){var v=q.value.toLowerCase();
 document.querySelectorAll("#tools .tool").forEach(function(el){
-el.style.display=el.textContent.toLowerCase().includes(v)?"":"none";});});
+el.style.display=el.textContent.toLowerCase().includes(v)?"":"none";});
+document.querySelectorAll(".toolgroup").forEach(function(g){
+var any=[].some.call(g.querySelectorAll(".tool"),function(el){return el.style.display!=="none";});
+g.style.display=any?"":"none";});});
 if("serviceWorker" in navigator&&location.protocol==="https:")
 navigator.serviceWorker.register("/sw.js").catch(function(){});
 })();
