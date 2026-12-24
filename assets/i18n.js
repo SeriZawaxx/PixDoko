@@ -33,7 +33,8 @@
     "Company": "कम्पनी", "Contact": "सम्पर्क",
     "Privacy Policy": "गोपनीयता नीति", "Terms of Use": "प्रयोगका सर्तहरू",
     "Advertisement": "विज्ञापन",
-    "Guides & Tips": "गाइड र सुझावहरू",
+    "Guides & Tips": "गाइड र सुझावहरू", "Open tool →": "टुल खोल्नुहोस् →",
+    "Read guide →": "गाइड पढ्नुहोस् →", "All tools": "सबै टुलहरू",
     "Short, practical answers for creators, shops and students.":
       "क्रिएटर, पसल र विद्यार्थीका लागि छोटा, व्यावहारिक जवाफहरू।"
   };

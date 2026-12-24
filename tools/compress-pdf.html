@@ -3,8 +3,8 @@
 <title>Compress PDF Online Free — Reduce PDF File Size | PixDoko</title><meta name="description" content="Shrink PDF size for upload limits. Scanned documents compress 50-85%. Free, in-browser, no uploads.">
 <link rel="canonical" href="https://pixdoko.vercel.app/tools/compress-pdf">
 <meta property="og:title" content="Compress PDF Online Free — Reduce PDF File Size | PixDoko"><meta property="og:description" content="Shrink PDF size for upload limits. Scanned documents compress 50-85%. Free, in-browser, no uploads.">
-<meta property="og:type" content="website"><meta property="og:image" content="https://pixdoko.vercel.app/api/og"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pixdoko.vercel.app/api/og"><meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#20b486"><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="/api/icon?size=192"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
-<link rel="stylesheet" href="../assets/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will text stay selectable?", "acceptedAnswer": {"@type": "Answer", "text": "No \u2014 compression here renders pages as images, which is why it shrinks scanned/photo PDFs so well. For text documents where selectable text matters, keep the original."}}, {"@type": "Question", "name": "How small can it get?", "acceptedAnswer": {"@type": "Answer", "text": "Scanned bundles often shrink 50\u201385%. Already-optimised text PDFs may not shrink much."}}]}</script></head><body>
+<meta property="og:type" content="website"><meta property="og:image" content="https://pixdoko.vercel.app/api/og"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://pixdoko.vercel.app/api/og"><meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#20b486"><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/api/icon?size=192"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
+<link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will text stay selectable?", "acceptedAnswer": {"@type": "Answer", "text": "No \u2014 compression here renders pages as images, which is why it shrinks scanned/photo PDFs so well. For text documents where selectable text matters, keep the original."}}, {"@type": "Question", "name": "How small can it get?", "acceptedAnswer": {"@type": "Answer", "text": "Scanned bundles often shrink 50\u201385%. Already-optimised text PDFs may not shrink much."}}]}</script></head><body>
 <header><div class="nav">
 <a class="logo" href="/"><span class="logomark">🧺</span><span class="logotext"><span>Pix<span>Doko</span></span><small>BY 8848 DESIGNS</small></span></a>
 <nav><a href="/#tools">All tools</a><a href="/guides">Guides</a>
@@ -16,7 +16,7 @@
 <p>or click to browse · paste with Ctrl+V · JPG, PNG, WebP, GIF</p>
 <span class="btn">Select PDF files</span>
 <p><small>🔒 Files are processed on your device and never uploaded.</small></p><p class="samplebtn"><button class="btn ghost" id="sampleBtn" type="button">Try a sample image</button></p></div>
-<input type="file" id="file" accept="image/*,.heic,.heif" multiple hidden>
+<input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
 <div class="workspace" id="workspace">
   <div class="controls"><h3>Compress PDF settings</h3><label>Compression level</label><select id="level"><option value="0.85">Light — best quality</option><option value="0.65" selected>Balanced</option><option value="0.45">Strong — smallest file</option></select><p><small>Pages are re-rendered as images, so text becomes part of the picture. Best for scanned documents and photo PDFs.</small></p>
   <p id="status" style="color:var(--mut);font-size:14px"></p>
@@ -54,8 +54,8 @@
 <div class="copy">© 2026 8848 Designs · PixDoko — free forever, supported by ads.</div></footer>
 <div class="consent" id="consent"><p>🍪 PixDoko uses cookies for ads (Google AdSense) and anonymous analytics. Your images are never uploaded. See our <a href="/privacy">Privacy Policy</a>.</p>
 <button class="btn" id="consentOk" style="padding:9px 20px">Got it</button></div>
-<script src="../assets/adsense.js" defer></script>
-<script src="../assets/i18n.js" defer></script>
+<script src="/assets/adsense.js" defer></script>
+<script src="/assets/i18n.js" defer></script>
 <script>
 (function(){var t=localStorage.getItem("pixdoko-theme");
 if(t)document.documentElement.dataset.theme=t;

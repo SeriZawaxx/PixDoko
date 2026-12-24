@@ -67,7 +67,7 @@ async function addFiles(fileList){
   }
   if(!items.length) return;
   drop.style.display="none"; ws.style.display="grid";
-  sel=items.length-files.length<0?0:items.length-files.length;
+  sel=Math.max(0,items.length-1);
   renderThumbs(); showPreview(); syncControls();
   status.textContent=items.length+" image(s) ready — processed on your device, never uploaded.";
 }
@@ -170,23 +170,25 @@ async function processOne(it){
     if(mw&&w>mw){h=Math.round(h*mw/w);w=mw;}
     const target=num("targetKB",0)*1024;
     if(target>0){ /* find highest quality (then smaller size) that fits target KB */
-      let scale=1,best=null;
+      let scale=1,best=null,smallest=null;
       for(let attempt=0;attempt<6&&!best;attempt++){
         const c=canvas(w*scale,h*scale);
         c.getContext("2d").drawImage(it.bmp,0,0,c.width,c.height);
         let lo=5,hi=96;
         for(let i=0;i<8;i++){const q=Math.round((lo+hi)/2);
           const blob=await toBlob(c,"image/jpeg",q/100);
+          if(!smallest||blob.size<smallest.blob.size)smallest={blob,c};
           if(blob.size<=target){best={blob,c};lo=q+1;}else hi=q-1;
           if(lo>hi)break;}
         if(!best)scale*=0.75;
       }
-      if(best)return{blob:best.blob,name:baseName(it.name)+"-compressed.jpg",
-        w:best.c.width,h:best.c.height,before:it.file.size};
+      const chosen=best||smallest;
+      if(chosen)return{blob:chosen.blob,name:baseName(it.name)+"-compressed.jpg",
+        w:chosen.c.width,h:chosen.c.height,before:it.file.size};
     }
     const c=canvas(w,h);c.getContext("2d").drawImage(it.bmp,0,0,w,h);
     return encode(c,it,"-compressed");}
-  case "resize":{const w=num("width",it.w),h=num("height",it.h);
+  case "resize":{const w=Math.max(1,Math.min(8000,num("width",it.w))),h=Math.max(1,Math.min(8000,num("height",it.h)));
     const c=canvas(w,h),x=c.getContext("2d");x.imageSmoothingQuality="high";
     x.drawImage(it.bmp,0,0,w,h);return encode(c,it,"-"+w+"x"+h);}
   case "crop":{const r=boxRect(it),c=canvas(r.w,r.h);
@@ -310,7 +312,7 @@ function sharpen(x,w,h){
   x.putImageData(out,0,0);
 }
 async function processCollage(){
-  const cols=num("cols",2),gap=num("gap",12),cell=num("cell",600);
+  const cols=Math.max(1,Math.min(6,num("cols",2))),gap=Math.max(0,Math.min(80,num("gap",12))),cell=Math.max(100,Math.min(1200,num("cell",600)));
   const rows=Math.ceil(items.length/cols);
   const W=cols*cell+gap*(cols+1),H=rows*cell+gap*(rows+1);
   const c=canvas(W,H),x=c.getContext("2d");
@@ -364,6 +366,7 @@ if(tool==="qr"){
   });
 }
 async function processQR(){
+  if(!window.QRCode)throw new Error("QR library still loading — wait a few seconds and retry.");
   const t=val("qrType"),text=val("qrText").trim();
   if(!text){alert("Type the link or text first.");return[];}
   let payload=text;
@@ -450,11 +453,13 @@ function parsePages(str,total){
   return out;
 }
 async function loadPdfJs(file){
+  if(!window.pdfjsLib)throw new Error("PDF reader still loading — wait a few seconds and retry.");
   pdfjsLib.GlobalWorkerOptions.workerSrc=
     "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
   return pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
 }
 async function processPdfTool(){
+  if(!window.PDFLib)throw new Error("PDF library still loading — wait a few seconds and retry.");
   const {PDFDocument,degrees}=PDFLib;
   const before=pdfFiles.reduce((a,f)=>a+f.size,0);
   if(tool==="merge-pdf"){
@@ -529,6 +534,7 @@ async function processPdfTool(){
   return[];
 }
 async function processGif(){
+  if(!window.gifshot)throw new Error("GIF library still loading — wait a few seconds and retry.");
   if(items.length<2)throw new Error("Add at least 2 images for a GIF.");
   const w=num("gwidth",640),delay=num("delay",0.5);
   const h=Math.round(w*items[0].h/items[0].w);
@@ -604,7 +610,7 @@ $("#run").addEventListener("click",async()=>{
       :tool==="collage"?await processCollage()
       :await Promise.all(items.map(processOne));
     showResults();
-  }catch(e){console.error(e);alert("Something went wrong processing that image. Try a smaller file.");}
+  }catch(e){console.error(e);alert(e.message||"Something went wrong. Try a smaller file.");}
   btn.disabled=false;btn.textContent=btn.dataset.label||"Process image";
 });
 function showResults(){
@@ -613,7 +619,7 @@ function showResults(){
     const url=URL.createObjectURL(o.blob);
     const div=document.createElement("div");div.className="result";
     const saved=o.before?Math.round((1-o.blob.size/o.before)*100):0;
-    div.innerHTML='<img src="'+url+'" onerror="this.style.display=\'none\'"><div class="meta"><b></b><br><small>'+
+    div.innerHTML=(o.blob.type.startsWith("image/")?'<img src="'+url+'">':'<div class="fileic">📄</div>')+'<div class="meta"><b></b><br><small>'+
       (o.h?o.w+"×"+o.h+" · ":o.w+" page(s) · ")+fmtSize(o.blob.size)+
       (saved>0?" · "+saved+"% smaller":"")+'</small></div>';
     div.querySelector("b").textContent=o.name;
@@ -625,7 +631,9 @@ function showResults(){
 }
 $("#again").addEventListener("click",()=>{
   items=[];pdfFiles=[];outputs=[];input.value="";results.style.display="none";
-  ws.style.display="none";drop.style.display="block";});
+  thumbs.innerHTML="";status.textContent="";previewImg.removeAttribute("src");
+  if(tool==="qr"){ws.style.display="grid";drop.style.display="none";}
+  else{ws.style.display="none";drop.style.display="block";}});
 /* ---------- store-only ZIP writer ---------- */
 const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;
   for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}
