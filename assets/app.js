@@ -40,7 +40,7 @@ async function addFiles(fileList){
     status.textContent=pdfFiles.length+" PDF(s) ready — processed on your device, never uploaded.";
     return;
   }
-  let files=[...fileList].filter(f=>f.type.startsWith("image/")||/\.hei[cf]$/i.test(f.name));
+  let files=[...fileList].filter(f=>f.type.startsWith("image/")||/\.hei[cf]$/i.test(f.name)||(tool==="svg"&&/\.svg$/i.test(f.name)));
   if(!files.length){alert("Please choose image files (JPG, PNG, WebP, GIF, HEIC…).");return;}
   for(let f of files){
     try{
@@ -51,7 +51,17 @@ async function addFiles(fileList){
         const blob=Array.isArray(out)?out[0]:out;
         f=new File([blob],f.name.replace(/\.hei[cf]$/i,".jpg"),{type:"image/jpeg"});
       }
-      const bmp=await createImageBitmap(f);
+      let bmp;
+      if(/\.svg$/i.test(f.name)||f.type==="image/svg+xml"){
+        const url=URL.createObjectURL(f);
+        bmp=await new Promise((res,rej)=>{const im=new Image();
+          im.onload=()=>res(im);im.onerror=rej;im.src=url;});
+        const sw=bmp.naturalWidth||800,sh=bmp.naturalHeight||800;
+        const sc=document.createElement("canvas");
+        sc.width=2048;sc.height=Math.max(1,Math.round(2048*sh/sw));
+        sc.getContext("2d").drawImage(bmp,0,0,sc.width,sc.height);
+        bmp=await createImageBitmap(sc);
+      }else bmp=await createImageBitmap(f);
       items.push({file:f,bmp,name:f.name,w:bmp.width,h:bmp.height});
     }catch(e){ console.warn("skip",f.name,e); }
   }
@@ -246,6 +256,11 @@ async function processOne(it){
       x.fillStyle=val("textColor")||"#ffffff";x.strokeStyle="rgba(0,0,0,.4)";x.lineWidth=size/12;
       const y=val("textPos")==="top"?size*1.3:it.h-size*0.6;
       x.strokeText(t,it.w/2,y,it.w*0.94);x.fillText(t,it.w/2,y,it.w*0.94);}
+    const fr=val("frame");
+    if(fr){const b=Math.round(Math.min(it.w,it.h)*0.045);
+      x.fillStyle=fr==="mint"?"#20b486":fr;
+      x.fillRect(0,0,it.w,b);x.fillRect(0,it.h-(fr==="polaroid"?b*4:b),it.w,fr==="polaroid"?b*4:b);
+      x.fillRect(0,0,b,it.h);x.fillRect(it.w-b,0,b,it.h);}
     return encode(c,it,"-edited");}
   case "upscale":{const s=num("scale",2),c=canvas(it.w*s,it.h*s),x=c.getContext("2d");
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
@@ -513,12 +528,48 @@ async function processPdfTool(){
   }
   return[];
 }
+async function processGif(){
+  if(items.length<2)throw new Error("Add at least 2 images for a GIF.");
+  const w=num("gwidth",640),delay=num("delay",0.5);
+  const h=Math.round(w*items[0].h/items[0].w);
+  const frames=items.map(it=>{
+    const c=canvas(w,h),x=c.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,w,h);
+    const s=Math.max(w/it.w,h/it.h);
+    x.drawImage(it.bmp,(w-it.w*s)/2,(h-it.h*s)/2,it.w*s,it.h*s);
+    return c.toDataURL("image/png");
+  });
+  const blob=await new Promise((res,rej)=>{
+    gifshot.createGIF({images:frames,gifWidth:w,gifHeight:h,interval:delay,
+      numFrames:frames.length,frameDuration:1},function(obj){
+      if(obj.error)rej(new Error(obj.errorMsg||"GIF failed"));
+      else fetch(obj.image).then(r=>r.blob()).then(res,rej);
+    });
+  });
+  return[{blob,name:"pixdoko-animation.gif",w,h,
+    before:items.reduce((a,i)=>a+i.file.size,0)}];
+}
+async function processSvg(){
+  const w=num("swidth",1024),fmt=val("sformat")||"image/png",outs=[];
+  for(const it of items){
+    const h=Math.max(1,Math.round(w*it.h/it.w));
+    const c=canvas(w,h),x=c.getContext("2d");
+    if(fmt==="image/jpeg"){x.fillStyle="#fff";x.fillRect(0,0,w,h);}
+    x.drawImage(it.bmp,0,0,w,h);
+    outs.push({blob:await toBlob(c,fmt,0.95),
+      name:baseName(it.name)+(fmt==="image/png"?".png":".jpg"),
+      w,h,before:it.file.size});
+  }
+  return outs;
+}
 /* ---------- run + results ---------- */
 $("#run").addEventListener("click",async()=>{
   if(!items.length&&!pdfFiles.length&&tool!=="qr")return;
   const btn=$("#run");btn.disabled=true;btn.textContent="Processing…";
   try{
-    outputs=PDF_TOOLS.includes(tool)?await processPdfTool()
+    outputs=tool==="gif"?await processGif()
+      :tool==="svg"?await processSvg()
+      :PDF_TOOLS.includes(tool)?await processPdfTool()
       :tool==="qr"?await processQR()
       :tool==="pdf"?await processPDF()
       :tool==="favicon"?await processFavicon()

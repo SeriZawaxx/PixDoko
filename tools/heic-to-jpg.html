@@ -40,13 +40,14 @@
 
 
 
+
 <script src="../assets/app.js" defer></script>
 <footer><div class="wrap">
 <div><div class="logo" style="color:#fff">Pix<span>Doko</span></div>
 <p>Free image tools that run entirely in your browser. Your photos never leave your device — no uploads, no accounts, no watermarks from us.</p>
 <p>PixDoko is a product of <b>8848 Designs</b> 🇳🇵</p></div>
 <div><h4>Popular tools</h4><a href="../tools/compress.html">Compress Image</a><a href="../tools/resize.html">Resize Image</a><a href="../tools/crop.html">Crop Image</a><a href="../tools/convert.html">Convert Image</a><a href="../tools/photo-editor.html">Photo Editor</a><a href="../tools/upscale.html">Upscale Image</a></div>
-<div><h4>More tools</h4><a href="../tools/remove-bg.html">Remove Background</a><a href="../tools/watermark.html">Watermark Image</a><a href="../tools/meme.html">Meme Generator</a><a href="../tools/rotate.html">Rotate & Flip</a><a href="../tools/blur.html">Blur Face / Plate</a><a href="../tools/collage.html">Photo Collage</a><a href="../tools/heic-to-jpg.html">HEIC to JPG</a><a href="../tools/image-to-pdf.html">Image to PDF</a><a href="../tools/qr-generator.html">QR Code Generator</a><a href="../tools/favicon-generator.html">Favicon Generator</a><a href="../tools/merge-pdf.html">Merge PDF</a><a href="../tools/split-pdf.html">Split PDF</a><a href="../tools/compress-pdf.html">Compress PDF</a><a href="../tools/pdf-to-jpg.html">PDF to JPG</a><a href="../tools/rotate-pdf.html">Rotate PDF</a></div>
+<div><h4>More tools</h4><a href="../tools/remove-bg.html">Remove Background</a><a href="../tools/watermark.html">Watermark Image</a><a href="../tools/meme.html">Meme Generator</a><a href="../tools/rotate.html">Rotate & Flip</a><a href="../tools/blur.html">Blur Face / Plate</a><a href="../tools/collage.html">Photo Collage</a><a href="../tools/heic-to-jpg.html">HEIC to JPG</a><a href="../tools/image-to-pdf.html">Image to PDF</a><a href="../tools/qr-generator.html">QR Code Generator</a><a href="../tools/favicon-generator.html">Favicon Generator</a><a href="../tools/merge-pdf.html">Merge PDF</a><a href="../tools/split-pdf.html">Split PDF</a><a href="../tools/compress-pdf.html">Compress PDF</a><a href="../tools/pdf-to-jpg.html">PDF to JPG</a><a href="../tools/rotate-pdf.html">Rotate PDF</a><a href="../tools/gif-maker.html">GIF Maker</a><a href="../tools/svg-to-png.html">SVG to PNG / JPG</a></div>
 <div><h4>Company</h4><a href="../about.html">About</a><a href="../contact.html">Contact</a>
 <a href="../privacy.html">Privacy Policy</a><a href="../terms.html">Terms of Use</a>
 <a href="../guides/index.html">Guides</a><a href="../guides/lok-sewa-photo-signature-size.html">Lok Sewa photo size</a><a href="../guides/compress-image-to-50kb.html">Compress to 50KB</a><a href="../guides/dv-lottery-photo-size.html">DV Lottery photo</a></div></div>
@@ -67,6 +68,11 @@ if(!localStorage.getItem("pixdoko-consent")){var c=document.getElementById("cons
 var ok=document.getElementById("consentOk");
 if(ok)ok.onclick=function(){localStorage.setItem("pixdoko-consent","1");
 document.getElementById("consent").style.display="none";};
+var chips=document.getElementById("catChips");
+if(chips)chips.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+chips.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});
+document.querySelectorAll(".toolgroup").forEach(function(g,i){
+g.style.display=(b.dataset.cat==="all"||+b.dataset.cat===i)?"":"none";});});
 var q=document.getElementById("toolSearch");
 if(q)q.addEventListener("input",function(){var v=q.value.toLowerCase();
 document.querySelectorAll("#tools .tool").forEach(function(el){
