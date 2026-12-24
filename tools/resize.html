@@ -3,20 +3,20 @@
 <title>Resize Image Online Free — PixDoko</title><meta name="description" content="Change dimensions by pixels or pick a social-media size preset. Free, private and instant in your browser. No sign-up, no uploads.">
 <link rel="canonical" href="https://pixdoko.example.com/tools/resize.html">
 <meta property="og:title" content="Resize Image Online Free — PixDoko"><meta property="og:description" content="Change dimensions by pixels or pick a social-media size preset. Free, private and instant in your browser. No sign-up, no uploads.">
-<meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
+<meta property="og:type" content="website"><meta property="og:image" content="https://pixdoko.example.com/api/og"><meta name="theme-color" content="#20b486"><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="/api/icon?size=192"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
 <link rel="stylesheet" href="../assets/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What size should a Facebook post be?", "acceptedAnswer": {"@type": "Answer", "text": "1080\u00d71080 or 1080\u00d71350 gets the most screen space in the feed. Uploading bigger just makes Facebook compress it for you, worse."}}, {"@type": "Question", "name": "Can I resize many images at once?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 drop them all in, set the size once, and download everything as a ZIP."}}, {"@type": "Question", "name": "Does resizing reduce quality?", "acceptedAnswer": {"@type": "Answer", "text": "Shrinking keeps quality very well. Enlarging beyond the original will soften \u2014 use our Upscale tool for that instead."}}]}</script></head><body>
 <header><div class="nav">
 <a class="logo" href="../index.html">Pix<span>Doko</span><small>BY 8848 DESIGNS</small></a>
 <nav><a href="../index.html#tools">All tools</a><a href="../guides/index.html">Guides</a>
-<a href="../about.html">About</a><a class="btn" style="padding:9px 18px" href="../tools/compress.html">Compress free</a></nav>
+<a href="../about.html">About</a><a class="btn" style="padding:9px 18px" href="../tools/compress.html">Compress free</a><button class="themebtn" id="themeBtn" aria-label="Toggle dark mode">🌙</button></nav>
 </div></header>
 <div class="toolhead"><div style="font-size:46px">📐</div><h1>Resize Image Online — Free</h1><p>Change dimensions by pixels or pick a social-media size preset. No sign-up, no uploads: everything happens in your browser.</p></div>
 <div class="wrap"><div class="ad" data-ad-slot="resize-top">Advertisement<br><small>Ad space — connect Google AdSense to fill this slot</small></div>
 <div class="drop" id="drop"><div class="big">🧺</div><h2>Drop your images here</h2>
 <p>or click to browse · paste with Ctrl+V · JPG, PNG, WebP, GIF</p>
 <span class="btn">Select images</span>
-<p><small>🔒 Files are processed on your device and never uploaded.</small></p></div>
-<input type="file" id="file" accept="image/*" multiple hidden>
+<p><small>🔒 Files are processed on your device and never uploaded.</small></p><p class="samplebtn"><button class="btn ghost" id="sampleBtn" type="button">Try a sample image</button></p></div>
+<input type="file" id="file" accept="image/*,.heic,.heif" multiple hidden>
 <div class="workspace" id="workspace">
   <div class="controls"><h3>Resize Image settings</h3><label>Preset size</label><select id="preset"><option value="">Custom…</option><option value="1080x1080">Instagram post 1080×1080</option><option value="1080x1350">Instagram portrait 1080×1350</option><option value="1080x1920">Story / Reel 1080×1920</option><option value="1200x630">Facebook link 1200×630</option><option value="1280x720">YouTube thumbnail 1280×720</option><option value="1920x1080">Full HD 1920×1080</option><option value="413x531">Passport photo 35×45mm @300dpi</option><option value="350x450">Lok Sewa / licence photo 350×450</option><option value="600x600">DV Lottery 600×600</option><option value="300x100">Signature 300×100</option></select><div class="row"><div><label>Width (px)</label><input type="number" id="width" min="1"></div><div><label>Height (px)</label><input type="number" id="height" min="1"></div></div><label class="check"><input type="checkbox" id="lock" checked> Keep aspect ratio</label><label>Output format</label><select id="format"><option value="keep">Keep original</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select>
   <p id="status" style="color:var(--mut);font-size:14px"></p>
@@ -36,16 +36,40 @@
 <div class="wrap"><h2 style="text-align:center">More free tools</h2></div>
 <div class="related"><a class="tool" href="crop.html"><div class="ic">✂️</div><h3>Crop Image</h3><p>Drag a box to crop, with aspect presets for social media.</p></a><a class="tool" href="convert.html"><div class="ic">🔄</div><h3>Convert Image</h3><p>Convert between JPG, PNG and WebP in bulk.</p></a><a class="tool" href="photo-editor.html"><div class="ic">🎨</div><h3>Photo Editor</h3><p>Brightness, contrast, colour, filters and text overlay.</p></a><a class="tool" href="upscale.html"><div class="ic">🔍</div><h3>Upscale Image</h3><p>Enlarge images 2× or 4× with smoothing and sharpening.</p></a></div>
 <script>document.body.dataset.tool="resize";</script>
+
+
 <script src="../assets/app.js" defer></script>
 <footer><div class="wrap">
 <div><div class="logo" style="color:#fff">Pix<span>Doko</span></div>
 <p>Free image tools that run entirely in your browser. Your photos never leave your device — no uploads, no accounts, no watermarks from us.</p>
 <p>PixDoko is a product of <b>8848 Designs</b> 🇳🇵</p></div>
 <div><h4>Popular tools</h4><a href="../tools/compress.html">Compress Image</a><a href="../tools/resize.html">Resize Image</a><a href="../tools/crop.html">Crop Image</a><a href="../tools/convert.html">Convert Image</a><a href="../tools/photo-editor.html">Photo Editor</a><a href="../tools/upscale.html">Upscale Image</a></div>
-<div><h4>More tools</h4><a href="../tools/remove-bg.html">Remove Background</a><a href="../tools/watermark.html">Watermark Image</a><a href="../tools/meme.html">Meme Generator</a><a href="../tools/rotate.html">Rotate & Flip</a><a href="../tools/blur.html">Blur Face / Plate</a><a href="../tools/collage.html">Photo Collage</a></div>
+<div><h4>More tools</h4><a href="../tools/remove-bg.html">Remove Background</a><a href="../tools/watermark.html">Watermark Image</a><a href="../tools/meme.html">Meme Generator</a><a href="../tools/rotate.html">Rotate & Flip</a><a href="../tools/blur.html">Blur Face / Plate</a><a href="../tools/collage.html">Photo Collage</a><a href="../tools/heic-to-jpg.html">HEIC to JPG</a><a href="../tools/image-to-pdf.html">Image to PDF</a><a href="../tools/qr-generator.html">QR Code Generator</a><a href="../tools/favicon-generator.html">Favicon Generator</a></div>
 <div><h4>Company</h4><a href="../about.html">About</a><a href="../contact.html">Contact</a>
 <a href="../privacy.html">Privacy Policy</a><a href="../terms.html">Terms of Use</a>
 <a href="../guides/index.html">Guides</a></div></div>
 <div class="copy">© 2026 8848 Designs · PixDoko — free forever, supported by ads.</div></footer>
+<div class="consent" id="consent"><p>🍪 PixDoko uses cookies for ads (Google AdSense) and anonymous analytics. Your images are never uploaded. See our <a href="../privacy.html">Privacy Policy</a>.</p>
+<button class="btn" id="consentOk" style="padding:9px 20px">Got it</button></div>
 <script src="../assets/adsense.js" defer></script>
+<script>
+(function(){var t=localStorage.getItem("pixdoko-theme");
+if(t)document.documentElement.dataset.theme=t;
+var b=document.getElementById("themeBtn");
+function paint(){if(b)b.textContent=document.documentElement.dataset.theme==="dark"?"☀️":"🌙";}
+paint();
+if(b)b.onclick=function(){var d=document.documentElement.dataset.theme==="dark"?"":"dark";
+document.documentElement.dataset.theme=d;localStorage.setItem("pixdoko-theme",d);paint();};
+if(!localStorage.getItem("pixdoko-consent")){var c=document.getElementById("consent");if(c)c.style.display="block";}
+var ok=document.getElementById("consentOk");
+if(ok)ok.onclick=function(){localStorage.setItem("pixdoko-consent","1");
+document.getElementById("consent").style.display="none";};
+var q=document.getElementById("toolSearch");
+if(q)q.addEventListener("input",function(){var v=q.value.toLowerCase();
+document.querySelectorAll("#tools .tool").forEach(function(el){
+el.style.display=el.textContent.toLowerCase().includes(v)?"":"none";});});
+if("serviceWorker" in navigator&&location.protocol==="https:")
+navigator.serviceWorker.register("/sw.js").catch(function(){});
+})();
+</script>
 </body></html>

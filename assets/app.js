@@ -21,10 +21,18 @@ input.addEventListener("change",()=>addFiles(input.files));
 document.addEventListener("paste",e=>{const f=[...(e.clipboardData||{}).files||[]]; if(f.length) addFiles(f);});
 
 async function addFiles(fileList){
-  const files=[...fileList].filter(f=>f.type.startsWith("image/"));
-  if(!files.length){alert("Please choose image files (JPG, PNG, WebP, GIF…).");return;}
-  for(const f of files){
-    try{ const bmp=await createImageBitmap(f);
+  let files=[...fileList].filter(f=>f.type.startsWith("image/")||/\.hei[cf]$/i.test(f.name));
+  if(!files.length){alert("Please choose image files (JPG, PNG, WebP, GIF, HEIC…).");return;}
+  for(let f of files){
+    try{
+      if(/\.hei[cf]$/i.test(f.name)||/hei[cf]/.test(f.type)){
+        if(!window.heic2any){alert("HEIC converter is still loading — try again in a few seconds.");continue;}
+        status.textContent="Converting HEIC…";
+        const out=await window.heic2any({blob:f,toType:"image/jpeg",quality:0.92});
+        const blob=Array.isArray(out)?out[0]:out;
+        f=new File([blob],f.name.replace(/\.hei[cf]$/i,".jpg"),{type:"image/jpeg"});
+      }
+      const bmp=await createImageBitmap(f);
       items.push({file:f,bmp,name:f.name,w:bmp.width,h:bmp.height});
     }catch(e){ console.warn("skip",f.name,e); }
   }
@@ -166,6 +174,19 @@ async function processOne(it){
     x.drawImage(it.bmp,-it.w/2,-it.h/2);return encode(c,it,"-rotated");}
   case "watermark":{const c=canvas(it.w,it.h),x=c.getContext("2d");
     x.drawImage(it.bmp,0,0);
+    const logoInput=document.getElementById("logoFile");
+    if(logoInput&&logoInput.files&&logoInput.files[0]){
+      const logo=await createImageBitmap(logoInput.files[0]);
+      const lw=it.w*num("size",5)/100*4, lh=lw*logo.height/logo.width, pad=lw*0.18;
+      x.globalAlpha=num("opacity",55)/100;
+      const pos=val("position")||"br";
+      const drawLogo=(px,py)=>x.drawImage(logo,px,py,lw,lh);
+      if(pos==="tile"){for(let yy=pad;yy<it.h;yy+=lh*2.2)for(let xx=pad;xx<it.w;xx+=lw*1.6)drawLogo(xx,yy);}
+      else{const px=pos.includes("l")?pad:pos.includes("r")?it.w-lw-pad:(it.w-lw)/2;
+        const py=pos.startsWith("t")?pad:pos==="center"?(it.h-lh)/2:it.h-lh-pad;
+        drawLogo(px,py);}
+      x.globalAlpha=1;return encode(c,it,"-watermarked");
+    }
     const size=Math.max(14,it.w*num("size",5)/100);
     x.font="800 "+size+"px Inter,system-ui,sans-serif";
     x.globalAlpha=num("opacity",55)/100;x.fillStyle=val("color")||"#ffffff";
@@ -215,13 +236,26 @@ async function processOne(it){
   case "remove-bg":{const c=canvas(it.w,it.h),x=c.getContext("2d");
     x.drawImage(it.bmp,0,0);
     const img=x.getImageData(0,0,it.w,it.h),d=img.data,tol=num("tolerance",42)*2.55;
-    const corners=[[0,0],[it.w-1,0],[0,it.h-1],[it.w-1,it.h-1]].map(([cx,cy])=>{
-      const i=(cy*it.w+cx)*4;return[d[i],d[i+1],d[i+2]];});
-    for(let i=0;i<d.length;i+=4){
-      let best=1e9;
-      for(const[r,g,b]of corners){const dist=Math.hypot(d[i]-r,d[i+1]-g,d[i+2]-b);if(dist<best)best=dist;}
-      if(best<tol)d[i+3]=0;
-      else if(best<tol*1.6)d[i+3]=Math.round(255*(best-tol)/(tol*0.6));
+    /* flood fill from the edges: only background connected to the border is
+       removed, so same-coloured parts of the subject survive */
+    const W=it.w,H=it.h,seen=new Uint8Array(W*H),stack=[];
+    const cornerCols=[[0,0],[W-1,0],[0,H-1],[W-1,H-1]].map(([cx,cy])=>{
+      const i=(cy*W+cx)*4;return[d[i],d[i+1],d[i+2]];});
+    const distToBg=i=>{let best=1e9;
+      for(const[r,g,b]of cornerCols){
+        const dist=Math.hypot(d[i]-r,d[i+1]-g,d[i+2]-b);if(dist<best)best=dist;}
+      return best;};
+    for(let px=0;px<W;px++){stack.push(px,(H-1)*W+px);}
+    for(let py=0;py<H;py++){stack.push(py*W,py*W+W-1);}
+    while(stack.length){
+      const p=stack.pop(); if(seen[p])continue; seen[p]=1;
+      const i=p*4,dist=distToBg(i);
+      if(dist<tol){d[i+3]=0;}
+      else if(dist<tol*1.5){d[i+3]=Math.round(255*(dist-tol)/(tol*0.5));continue;}
+      else continue;
+      const px=p%W,py=(p/W)|0;
+      if(px>0)stack.push(p-1); if(px<W-1)stack.push(p+1);
+      if(py>0)stack.push(p-W); if(py<H-1)stack.push(p+W);
     }
     x.putImageData(img,0,0);
     return encode(c,it,"-no-bg","image/png");}
@@ -254,12 +288,131 @@ async function processCollage(){
     x.drawImage(it.bmp,cx+(cell-dw)/2,cy+(cell-dh)/2,dw,dh);x.restore();});
   return[await encode(c,items[0],"-collage")];
 }
+/* ---------- sample image, presets, QR ---------- */
+const sampleBtn=document.getElementById("sampleBtn");
+if(sampleBtn)sampleBtn.addEventListener("click",async e=>{
+  e.stopPropagation();
+  const c=canvas(1200,800),x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,1200,800);
+  g.addColorStop(0,"#20b486");g.addColorStop(1,"#0b3d2c");
+  x.fillStyle=g;x.fillRect(0,0,1200,800);
+  x.fillStyle="#ffd166";x.beginPath();x.arc(950,180,90,0,7);x.fill();
+  x.fillStyle="#10231c";
+  x.beginPath();x.moveTo(0,800);x.lineTo(350,380);x.lineTo(650,800);x.fill();
+  x.beginPath();x.moveTo(420,800);x.lineTo(800,300);x.lineTo(1200,800);x.fill();
+  x.fillStyle="#fff";x.font="800 64px Inter,system-ui,sans-serif";
+  x.fillText("PixDoko sample",60,120);
+  x.font="400 34px Inter,system-ui,sans-serif";
+  x.fillText("Try every tool on this image",62,175);
+  const blob=await toBlob(c,"image/jpeg",0.92);
+  addFiles([new File([blob],"pixdoko-sample.jpg",{type:"image/jpeg"})]);
+});
+const PRESETS={vivid:{brightness:105,contrast:118,saturation:145,hue:0,grayscale:0,sepia:0},
+  bw:{brightness:102,contrast:115,saturation:0,hue:0,grayscale:100,sepia:0},
+  vintage:{brightness:106,contrast:92,saturation:78,hue:0,grayscale:0,sepia:55},
+  warm:{brightness:106,contrast:104,saturation:118,hue:-8,grayscale:0,sepia:22},
+  cool:{brightness:102,contrast:106,saturation:104,hue:10,grayscale:0,sepia:0},
+  reset:{brightness:100,contrast:100,saturation:100,hue:0,grayscale:0,sepia:0}};
+const presetsEl=document.getElementById("presets");
+if(presetsEl)presetsEl.addEventListener("click",e=>{
+  const p=PRESETS[e.target.dataset.preset]; if(!p)return;
+  for(const k in p){const el=document.getElementById(k);
+    if(el){el.value=p[k];el.dispatchEvent(new Event("input"));}}
+});
+if(tool==="qr"){
+  drop.style.display="none"; ws.style.display="grid";
+  $("#imgInfo").textContent="Your QR code preview appears here.";
+  const typeEl=document.getElementById("qrType");
+  typeEl.addEventListener("change",()=>{
+    document.getElementById("wifiFields").style.display=typeEl.value==="wifi"?"block":"none";
+    document.getElementById("qrLabel").textContent=
+      {url:"Link or text",wifi:"Wi-Fi network name (SSID)",phone:"Phone number",email:"Email address"}[typeEl.value];
+  });
+}
+async function processQR(){
+  const t=val("qrType"),text=val("qrText").trim();
+  if(!text){alert("Type the link or text first.");return[];}
+  let payload=text;
+  if(t==="wifi")payload="WIFI:T:"+val("wifiSec")+";S:"+text+";P:"+val("wifiPass")+";;";
+  if(t==="phone")payload="tel:"+text.replace(/\s/g,"");
+  if(t==="email")payload="mailto:"+text;
+  const size=num("qrSize",1024),c=canvas(size,size);
+  await window.QRCode.toCanvas(c,payload,{width:size,margin:2,
+    color:{dark:val("qrColor")||"#10231c",light:"#ffffff"}});
+  previewImg.src=c.toDataURL("image/png");
+  const blob=await toBlob(c,"image/png");
+  return[{blob,name:"pixdoko-qr.png",w:size,h:size,before:0}];
+}
+async function processPDF(){
+  const page=val("page"),margin=num("margin",36);
+  const sizes={a4:[595,842],letter:[612,792]};
+  const enc=new TextEncoder();let objects=[],offsets=[];
+  const addObj=body=>{objects.push(body);return objects.length;};
+  const pages=[];
+  for(const it of items){
+    const c=canvas(it.w,it.h),x=c.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,it.w,it.h);x.drawImage(it.bmp,0,0);
+    const jpg=new Uint8Array(await (await toBlob(c,"image/jpeg",0.9)).arrayBuffer());
+    let pw,ph,iw,ih,ix,iy;
+    if(page==="fit"){pw=it.w*72/150;ph=it.h*72/150;iw=pw;ih=ph;ix=0;iy=0;}
+    else{[pw,ph]=sizes[page];
+      const landscape=it.w>it.h; if(landscape)[pw,ph]=[ph,pw];
+      const s=Math.min((pw-margin*2)/it.w,(ph-margin*2)/it.h);
+      iw=it.w*s;ih=it.h*s;ix=(pw-iw)/2;iy=(ph-ih)/2;}
+    const imgId=addObj({stream:jpg,dict:"/Type /XObject /Subtype /Image /Width "+it.w+
+      " /Height "+it.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode"});
+    const content="q "+iw.toFixed(2)+" 0 0 "+ih.toFixed(2)+" "+ix.toFixed(2)+" "+iy.toFixed(2)+" Do Q";
+    const contentId=addObj({stream:enc.encode(content),dict:""});
+    const pageId=addObj({text:"<< /Type /Page /Parent PAGESREF /MediaBox [0 0 "+pw+" "+ph+
+      "] /Contents "+contentId+" 0 R /Resources << /XObject << /Im "+imgId+" 0 R >> >> >>"});
+    /* fix image reference name in content */
+    objects[contentId-1].stream=enc.encode(content.replace(" Do"," /Im Do"));
+    pages.push(pageId);
+  }
+  objects.unshift(null,null); /* 1=catalog 2=pages, filled below; ids shifted by 2 */
+  const fix=s=>s.replace(/(\d+) 0 R/g,(m,n)=> (parseInt(n)+2)+" 0 R");
+  for(let i=2;i<objects.length;i++)if(objects[i].text)objects[i].text=fix(objects[i].text).replace("PAGESREF","2 0 R");
+  objects[0]={text:"<< /Type /Catalog /Pages 2 0 R >>"};
+  objects[1]={text:"<< /Type /Pages /Kids ["+pages.map(p=>(p+2)+" 0 R").join(" ")+"] /Count "+pages.length+" >>"};
+  let out=[enc.encode("%PDF-1.4\n")],pos=out[0].length;
+  objects.forEach((o,i)=>{offsets[i]=pos;
+    const head=enc.encode((i+1)+" 0 obj\n");
+    let body;
+    if(o.stream){body=[enc.encode("<< "+o.dict+" /Length "+o.stream.length+" >>\nstream\n"),
+      o.stream,enc.encode("\nendstream")];}
+    else body=[enc.encode(o.text)];
+    const tail=enc.encode("\nendobj\n");
+    [head,...body,tail].forEach(part=>{out.push(part);pos+=part.length;});});
+  const xrefPos=pos;
+  let xref="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
+  offsets.forEach(o=>{xref+=String(o).padStart(10,"0")+" 00000 n \n";});
+  xref+="trailer\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF";
+  out.push(enc.encode(xref));
+  const blob=new Blob(out,{type:"application/pdf"});
+  return[{blob,name:"pixdoko-images.pdf",w:items.length,h:0,before:items.reduce((a,i)=>a+i.file.size,0)}];
+}
+async function processFavicon(){
+  const it=items[sel],outs=[];
+  for(const size of [16,32,48,180,512]){
+    const c=canvas(size,size),x=c.getContext("2d");
+    const bg=val("favBg");
+    if(bg!=="transparent"){x.fillStyle=bg;x.fillRect(0,0,size,size);}
+    const s=Math.min(it.w,it.h);
+    x.drawImage(it.bmp,(it.w-s)/2,(it.h-s)/2,s,s,0,0,size,size);
+    const blob=await toBlob(c,"image/png");
+    outs.push({blob,name:"favicon-"+size+"x"+size+".png",w:size,h:size,before:it.file.size});
+  }
+  return outs;
+}
 /* ---------- run + results ---------- */
 $("#run").addEventListener("click",async()=>{
-  if(!items.length)return;
+  if(!items.length&&tool!=="qr")return;
   const btn=$("#run");btn.disabled=true;btn.textContent="Processing…";
   try{
-    outputs=tool==="collage"?await processCollage()
+    outputs=tool==="qr"?await processQR()
+      :tool==="pdf"?await processPDF()
+      :tool==="favicon"?await processFavicon()
+      :tool==="collage"?await processCollage()
       :await Promise.all(items.map(processOne));
     showResults();
   }catch(e){console.error(e);alert("Something went wrong processing that image. Try a smaller file.");}
@@ -271,8 +424,8 @@ function showResults(){
     const url=URL.createObjectURL(o.blob);
     const div=document.createElement("div");div.className="result";
     const saved=o.before?Math.round((1-o.blob.size/o.before)*100):0;
-    div.innerHTML='<img src="'+url+'"><div class="meta"><b></b><br><small>'+
-      o.w+"×"+o.h+" · "+fmtSize(o.blob.size)+
+    div.innerHTML='<img src="'+url+'" onerror="this.style.display=\'none\'"><div class="meta"><b></b><br><small>'+
+      (o.h?o.w+"×"+o.h+" · ":o.w+" page(s) · ")+fmtSize(o.blob.size)+
       (saved>0?" · "+saved+"% smaller":"")+'</small></div>';
     div.querySelector("b").textContent=o.name;
     const a=document.createElement("a");a.className="btn";a.textContent="Download";

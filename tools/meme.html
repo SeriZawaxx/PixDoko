@@ -3,20 +3,20 @@
 <title>Meme Generator Online Free — PixDoko</title><meta name="description" content="Add classic top-and-bottom meme text to any picture. Free, private and instant in your browser. No sign-up, no uploads.">
 <link rel="canonical" href="https://pixdoko.example.com/tools/meme.html">
 <meta property="og:title" content="Meme Generator Online Free — PixDoko"><meta property="og:description" content="Add classic top-and-bottom meme text to any picture. Free, private and instant in your browser. No sign-up, no uploads.">
-<meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
+<meta property="og:type" content="website"><meta property="og:image" content="https://pixdoko.example.com/api/og"><meta name="theme-color" content="#20b486"><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="/api/icon?size=192"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
 <link rel="stylesheet" href="../assets/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What makes a meme shareable?", "acceptedAnswer": {"@type": "Answer", "text": "One clear joke, readable text, and a situation your audience recognises instantly. Local language and local situations travel furthest."}}, {"@type": "Question", "name": "Can I use my own photo?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 your own photos often perform better than recycled templates because they feel original."}}]}</script></head><body>
 <header><div class="nav">
 <a class="logo" href="../index.html">Pix<span>Doko</span><small>BY 8848 DESIGNS</small></a>
 <nav><a href="../index.html#tools">All tools</a><a href="../guides/index.html">Guides</a>
-<a href="../about.html">About</a><a class="btn" style="padding:9px 18px" href="../tools/compress.html">Compress free</a></nav>
+<a href="../about.html">About</a><a class="btn" style="padding:9px 18px" href="../tools/compress.html">Compress free</a><button class="themebtn" id="themeBtn" aria-label="Toggle dark mode">🌙</button></nav>
 </div></header>
 <div class="toolhead"><div style="font-size:46px">😂</div><h1>Meme Generator Online — Free</h1><p>Add classic top-and-bottom meme text to any picture. No sign-up, no uploads: everything happens in your browser.</p></div>
 <div class="wrap"><div class="ad" data-ad-slot="meme-top">Advertisement<br><small>Ad space — connect Google AdSense to fill this slot</small></div>
 <div class="drop" id="drop"><div class="big">🧺</div><h2>Drop your images here</h2>
 <p>or click to browse · paste with Ctrl+V · JPG, PNG, WebP, GIF</p>
 <span class="btn">Select images</span>
-<p><small>🔒 Files are processed on your device and never uploaded.</small></p></div>
-<input type="file" id="file" accept="image/*" multiple hidden>
+<p><small>🔒 Files are processed on your device and never uploaded.</small></p><p class="samplebtn"><button class="btn ghost" id="sampleBtn" type="button">Try a sample image</button></p></div>
+<input type="file" id="file" accept="image/*,.heic,.heif" multiple hidden>
 <div class="workspace" id="workspace">
   <div class="controls"><h3>Meme Generator settings</h3><label>Top text</label><input type="text" id="top" placeholder="WHEN THE WIFI"><label>Bottom text</label><input type="text" id="bottom" placeholder="FINALLY CONNECTS"><label>Text size % <span id="sizeVal"></span></label><input type="range" id="size" min="4" max="16" value="9"><label>Output format</label><select id="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select>
   <p id="status" style="color:var(--mut);font-size:14px"></p>
@@ -34,18 +34,42 @@
 <h2>How to meme generator in 4 steps</h2><ol><li>Add your picture.</li><li>Write the top and bottom lines — short is funnier.</li><li>Adjust text size so it fits.</li><li>Process, download, post.</li></ol>
 <h2>Frequently asked questions</h2><div class="faq"><details><summary>What makes a meme shareable?</summary><p>One clear joke, readable text, and a situation your audience recognises instantly. Local language and local situations travel furthest.</p></details><details><summary>Can I use my own photo?</summary><p>Yes — your own photos often perform better than recycled templates because they feel original.</p></details></div></div>
 <div class="wrap"><h2 style="text-align:center">More free tools</h2></div>
-<div class="related"><a class="tool" href="rotate.html"><div class="ic">🔄</div><h3>Rotate & Flip</h3><p>Rotate many images at once, or flip them mirror-style.</p></a><a class="tool" href="blur.html"><div class="ic">🫥</div><h3>Blur Face / Plate</h3><p>Hide faces, licence plates and private details.</p></a><a class="tool" href="collage.html"><div class="ic">🧩</div><h3>Photo Collage</h3><p>Combine several photos into one grid image.</p></a><a class="tool" href="compress.html"><div class="ic">🗜️</div><h3>Compress Image</h3><p>Shrink JPG, PNG and WebP file size while keeping quality.</p></a></div>
+<div class="related"><a class="tool" href="rotate.html"><div class="ic">🔄</div><h3>Rotate & Flip</h3><p>Rotate many images at once, or flip them mirror-style.</p></a><a class="tool" href="blur.html"><div class="ic">🫥</div><h3>Blur Face / Plate</h3><p>Hide faces, licence plates and private details.</p></a><a class="tool" href="collage.html"><div class="ic">🧩</div><h3>Photo Collage</h3><p>Combine several photos into one grid image.</p></a><a class="tool" href="heic-to-jpg.html"><div class="ic">📱</div><h3>HEIC to JPG</h3><p>Convert iPhone HEIC photos to JPG that works everywhere.</p></a></div>
 <script>document.body.dataset.tool="meme";</script>
+
+
 <script src="../assets/app.js" defer></script>
 <footer><div class="wrap">
 <div><div class="logo" style="color:#fff">Pix<span>Doko</span></div>
 <p>Free image tools that run entirely in your browser. Your photos never leave your device — no uploads, no accounts, no watermarks from us.</p>
 <p>PixDoko is a product of <b>8848 Designs</b> 🇳🇵</p></div>
 <div><h4>Popular tools</h4><a href="../tools/compress.html">Compress Image</a><a href="../tools/resize.html">Resize Image</a><a href="../tools/crop.html">Crop Image</a><a href="../tools/convert.html">Convert Image</a><a href="../tools/photo-editor.html">Photo Editor</a><a href="../tools/upscale.html">Upscale Image</a></div>
-<div><h4>More tools</h4><a href="../tools/remove-bg.html">Remove Background</a><a href="../tools/watermark.html">Watermark Image</a><a href="../tools/meme.html">Meme Generator</a><a href="../tools/rotate.html">Rotate & Flip</a><a href="../tools/blur.html">Blur Face / Plate</a><a href="../tools/collage.html">Photo Collage</a></div>
+<div><h4>More tools</h4><a href="../tools/remove-bg.html">Remove Background</a><a href="../tools/watermark.html">Watermark Image</a><a href="../tools/meme.html">Meme Generator</a><a href="../tools/rotate.html">Rotate & Flip</a><a href="../tools/blur.html">Blur Face / Plate</a><a href="../tools/collage.html">Photo Collage</a><a href="../tools/heic-to-jpg.html">HEIC to JPG</a><a href="../tools/image-to-pdf.html">Image to PDF</a><a href="../tools/qr-generator.html">QR Code Generator</a><a href="../tools/favicon-generator.html">Favicon Generator</a></div>
 <div><h4>Company</h4><a href="../about.html">About</a><a href="../contact.html">Contact</a>
 <a href="../privacy.html">Privacy Policy</a><a href="../terms.html">Terms of Use</a>
 <a href="../guides/index.html">Guides</a></div></div>
 <div class="copy">© 2026 8848 Designs · PixDoko — free forever, supported by ads.</div></footer>
+<div class="consent" id="consent"><p>🍪 PixDoko uses cookies for ads (Google AdSense) and anonymous analytics. Your images are never uploaded. See our <a href="../privacy.html">Privacy Policy</a>.</p>
+<button class="btn" id="consentOk" style="padding:9px 20px">Got it</button></div>
 <script src="../assets/adsense.js" defer></script>
+<script>
+(function(){var t=localStorage.getItem("pixdoko-theme");
+if(t)document.documentElement.dataset.theme=t;
+var b=document.getElementById("themeBtn");
+function paint(){if(b)b.textContent=document.documentElement.dataset.theme==="dark"?"☀️":"🌙";}
+paint();
+if(b)b.onclick=function(){var d=document.documentElement.dataset.theme==="dark"?"":"dark";
+document.documentElement.dataset.theme=d;localStorage.setItem("pixdoko-theme",d);paint();};
+if(!localStorage.getItem("pixdoko-consent")){var c=document.getElementById("consent");if(c)c.style.display="block";}
+var ok=document.getElementById("consentOk");
+if(ok)ok.onclick=function(){localStorage.setItem("pixdoko-consent","1");
+document.getElementById("consent").style.display="none";};
+var q=document.getElementById("toolSearch");
+if(q)q.addEventListener("input",function(){var v=q.value.toLowerCase();
+document.querySelectorAll("#tools .tool").forEach(function(el){
+el.style.display=el.textContent.toLowerCase().includes(v)?"":"none";});});
+if("serviceWorker" in navigator&&location.protocol==="https:")
+navigator.serviceWorker.register("/sw.js").catch(function(){});
+})();
+</script>
 </body></html>
