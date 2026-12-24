@@ -115,3 +115,10 @@ html[data-theme=dark] .drop:hover{background:#17352a}
 .logomark{margin-right:0;flex:none}
 .logotext{display:flex;flex-direction:column;line-height:1.05}
 .logotext small{display:block;font-size:9.5px;letter-spacing:2.4px;color:var(--mut);font-weight:700;margin-top:2px}
+
+/* v1.5.2 header alignment */
+.nav{align-items:center}
+.nav nav{align-items:center}
+.nav .btn{height:44px;display:inline-flex;align-items:center;padding:0 24px}
+#langBtn{height:44px;display:inline-flex;align-items:center}
+#themeBtn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:19px;line-height:1}
