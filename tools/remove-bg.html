@@ -10,7 +10,7 @@
 <nav><a href="../index.html#tools">All tools</a><a href="../guides/index.html">Guides</a>
 <a href="../about.html">About</a><a class="btn" style="padding:9px 18px" href="../tools/compress.html">Compress free</a><button class="themebtn" id="langBtn" aria-label="Switch language" style="width:auto;padding:0 14px;font-weight:800;font-size:14px">नेपाली</button><button class="themebtn" id="themeBtn" aria-label="Toggle dark mode">🌙</button></nav>
 </div></header>
-<div class="toolhead"><div style="font-size:46px">🪄</div><h1>Remove Background Online — Free</h1><p>Remove a solid-colour background and get a transparent PNG. No sign-up, no uploads: everything happens in your browser.</p></div>
+<div class="toolhead"><div style="font-size:46px">🪄</div><h1>Remove Background Online — Free</h1><p>AI removes any background — people, products, pets. Transparent PNG. No sign-up, no uploads: everything happens in your browser.</p></div>
 <div class="wrap"><div class="ad" data-ad-slot="remove-bg-top">Advertisement<br><small>Ad space — connect Google AdSense to fill this slot</small></div>
 <div class="drop" id="drop"><div class="big">🧺</div><h2>Drop your images here</h2>
 <p>or click to browse · paste with Ctrl+V · JPG, PNG, WebP, GIF</p>
@@ -18,7 +18,7 @@
 <p><small>🔒 Files are processed on your device and never uploaded.</small></p><p class="samplebtn"><button class="btn ghost" id="sampleBtn" type="button">Try a sample image</button></p></div>
 <input type="file" id="file" accept="image/*,.heic,.heif" multiple hidden>
 <div class="workspace" id="workspace">
-  <div class="controls"><h3>Remove Background settings</h3><label>Colour tolerance <span id="toleranceVal"></span></label><input type="range" id="tolerance" min="5" max="90" value="42"><p><small>Works best when the background is one solid colour (white wall, plain backdrop, product shots). For busy backgrounds, a higher tolerance removes more — check edges before downloading.</small></p>
+  <div class="controls"><h3>Remove Background settings</h3><label>Mode</label><select id="bgmode"><option value="ai" selected>✨ AI — any background (recommended)</option><option value="solid">Solid colour — instant, plain backdrops</option></select><label>Colour tolerance (solid mode) <span id="toleranceVal"></span></label><input type="range" id="tolerance" min="5" max="90" value="42"><p><small>AI mode downloads a model once (~40 MB, then cached) and runs on your device — your photo is never uploaded. First run takes longer; after that it is fast.</small></p>
   <p id="status" style="color:var(--mut);font-size:14px"></p>
   <button class="btn" id="run" data-label="Process image" style="width:100%">Process image</button></div>
   <div class="preview"><div class="stage" id="stage"><img id="preview" alt="preview"></div>
@@ -31,7 +31,7 @@
 <div class="ad" data-ad-slot="remove-bg-mid">Advertisement<br><small>Ad space — connect Google AdSense to fill this slot</small></div>
 </div>
 <div class="prose"><h2>Why use the PixDoko remove background tool?</h2><p>Product photos on white, logos on a solid colour, and profile shots against a wall all become flexible cut-outs with a transparent background — ready for posters, menus, Facebook ads and online stores.</p>
-<h2>How to remove background in 4 steps</h2><ol><li>Add a photo with a plain, solid background.</li><li>Adjust tolerance: higher removes more colour, lower keeps more of the subject.</li><li>Process — you get a transparent PNG.</li><li>Place it on any design, menu, or product listing.</li></ol>
+<h2>How to remove background in 4 steps</h2><ol><li>Add any photo — person, product, pet, busy background.</li><li>Keep AI mode selected and process. First time downloads the AI model.</li><li>Download the transparent PNG.</li><li>Place it on any design, menu, or product listing.</li></ol>
 <h2>Frequently asked questions</h2><div class="faq"><details><summary>Why did part of my product disappear?</summary><p>Its colour was too close to the background. Lower the tolerance and process again.</p></details><details><summary>What format do I get?</summary><p>PNG, because only PNG (and WebP) can store transparency. JPG cannot.</p></details></div></div>
 <div class="wrap"><h2 style="text-align:center">More free tools</h2></div>
 <div class="related"><a class="tool" href="watermark.html"><div class="ic">💧</div><h3>Watermark Image</h3><p>Stamp text over photos to protect your work.</p></a><a class="tool" href="meme.html"><div class="ic">😂</div><h3>Meme Generator</h3><p>Add classic top-and-bottom meme text to any picture.</p></a><a class="tool" href="rotate.html"><div class="ic">🔄</div><h3>Rotate & Flip</h3><p>Rotate many images at once, or flip them mirror-style.</p></a><a class="tool" href="blur.html"><div class="ic">🫥</div><h3>Blur Face / Plate</h3><p>Hide faces, licence plates and private details.</p></a></div>

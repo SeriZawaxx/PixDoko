@@ -562,12 +562,40 @@ async function processSvg(){
   }
   return outs;
 }
+async function processRemoveBg(){
+  if(val("bgmode")==="solid"){
+    const outs=[];
+    for(const it of items)outs.push(await processOne(it));
+    return outs;
+  }
+  status.textContent="Loading AI model (first time ~40 MB, then cached)…";
+  let mod;
+  try{
+    mod=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm");
+  }catch(e){throw new Error("AI model could not load — check connection, or use Solid colour mode.");}
+  const outs=[];
+  for(const it of items){
+    status.textContent="AI removing background: "+it.name+" …";
+    const src=await new Promise(r=>{
+      const c=canvas(it.w,it.h);c.getContext("2d").drawImage(it.bmp,0,0);
+      c.toBlob(r,"image/png");});
+    const blob=await mod.removeBackground(src,{
+      progress:(key,current,total)=>{
+        if(total)status.textContent="AI working… "+Math.round(current/total*100)+"%";
+      },
+      output:{format:"image/png",type:"foreground"}
+    });
+    outs.push({blob,name:baseName(it.name)+"-no-bg.png",w:it.w,h:it.h,before:it.file.size});
+  }
+  return outs;
+}
 /* ---------- run + results ---------- */
 $("#run").addEventListener("click",async()=>{
   if(!items.length&&!pdfFiles.length&&tool!=="qr")return;
   const btn=$("#run");btn.disabled=true;btn.textContent="Processing…";
   try{
-    outputs=tool==="gif"?await processGif()
+    outputs=tool==="remove-bg"?await processRemoveBg()
+      :tool==="gif"?await processGif()
       :tool==="svg"?await processSvg()
       :PDF_TOOLS.includes(tool)?await processPdfTool()
       :tool==="qr"?await processQR()
